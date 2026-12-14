@@ -1,10 +1,9 @@
+require('dotenv').config();
 const cors = require("cors")
 
 const express = require('express');
-const { reset } = require("nodemon");
 const Encryption = require('./Encryption')
 const winston = require('winston');
-const { response } = require("express");
 
 const app = express();
 const port = 4000;
@@ -12,7 +11,7 @@ const port = 4000;
 app.use(cors())
 // enable parsing application/json
 app.use(express.json());
-app.use(express.urlencoded())
+app.use(express.urlencoded({ extended: true }))
 
 const logger = winston.createLogger({
     transports: [
@@ -22,9 +21,7 @@ const logger = winston.createLogger({
   });
 
 app.post('/checkout', (req, res) => {
-    const accessKey = "<removed>"
-    const IVKey = "<removed>";
-    const secretKey = "<removed>";
+    const { ACCESS_KEY: accessKey, IV_KEY: IVKey, SECRET_KEY: secretKey } = process.env;
     const algorithm = "aes-256-cbc";
 
     // get the request body
@@ -58,11 +55,16 @@ app.get('/sample-api', (req, res) => {
     })
 })
 
-app.post('/callback', (req, res) => {
+app.post('/webhook', (req, res) => {
     // console.log("Payment callback", req.body)
     const message = 'Payment callback';
     logger.info(`[Message]: ${message} [Data]: ${JSON.stringify(req.body)}`);
+    res.sendStatus(200);
 })
+
+if (!process.env.ACCESS_KEY || !process.env.IV_KEY || !process.env.SECRET_KEY) {
+    throw new Error('Set ACCESS_KEY, IV_KEY and SECRET_KEY in server/.env');
+}
 
 app.listen(
     port,

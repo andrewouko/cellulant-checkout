@@ -19,15 +19,15 @@ const checkout_payload = {
   requestAmount: "100",
   currencyCode: "KES",
   accountNumber: accountNumber,
-  serviceCode: "<removed>",
+  serviceCode: "YOUR_SERVICE_CODE",
   dueDate: tomorrow_str, //Must be a future date
   requestDescription: "Dummy merchant transaction",
   countryCode: "KE",
   languageCode: "en",
   payerClientCode: "",
   MSISDN: "254700000000", //Must be a valid number
-  customerFirstName: "Andrew",
-  customerLastName: "Ouko",
+  customerFirstName: "Test",
+  customerLastName: "Customer",
   customerEmail: "customer@example.com",
   successRedirectUrl: "http://localhost:4000/success",
   failRedirectUrl: "http://localhost:4000/failed",
@@ -60,12 +60,9 @@ function submitCheckoutPayload() {
     .then((res) => {
       console.log(res);
       if (document.getElementById("modal").checked) {
-        // checkout_url = encodeURI(
-        //   `https://developer.tingg.africa/checkout/v2/modal/?accessKey=${res.accessKey}&params=${res.encrypted_payload}&countryCode=${res.countryCode}`
-        // );
         checkout_url = encodeURI(
-            `http://localhost:3012?accessKey=${res.accessKey}&params=${res.encrypted_payload}&countryCode=${res.countryCode}`
-          );
+          `https://developer.tingg.africa/checkout/v2/modal/?accessKey=${res.accessKey}&params=${res.encrypted_payload}&countryCode=${res.countryCode}`
+        );
         var left = 400;
         var top = 200;
         window.open(
@@ -82,9 +79,6 @@ function submitCheckoutPayload() {
         );
       } else {
         checkout_url = encodeURI(`https://developer.tingg.africa/checkout/v2/express/?accessKey=${res.accessKey}&params=${res.encrypted_payload}&countryCode=${res.countryCode}`)
-        // checkout_url = encodeURI(
-        //   `http://localhost:3010/checkout?accessKey=${res.accessKey}&params=${res.encrypted_payload}&countryCode=${res.countryCode}`
-        // );
         window.location.replace(checkout_url);
       }
     });
